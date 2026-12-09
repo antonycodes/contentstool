@@ -1299,6 +1299,32 @@
   .fb-head-m2 .fb-name { font-size: 19px; }
   .fb-head-m2 .fb-meta { margin-top: 3px; line-height: 1.35; }
   .fb-follow-m { display: block; width: calc(100% - 28px); margin: 10px 14px 12px; padding: 11px; border-radius: 7px; font-size: 15px; }
+  /* ----- Mail Merge ----- */
+  #viewMerge { display: block; }
+  .mm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; width: 100%; }
+  @media (max-width: 1000px) { .mm-grid { grid-template-columns: 1fr; } }
+  .mm-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .mm-col textarea { min-height: 120px; font-family: var(--sans); font-size: 13px; line-height: 1.5; resize: vertical; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; background: #fff; color: var(--ink); outline: none; width: 100%; }
+  .mm-col textarea:focus { border-color: var(--acc-solid); box-shadow: 0 0 0 3px rgba(220, 38, 38, .16); }
+  #mmBody { min-height: 280px; }
+  #mmData { min-height: 150px; font-size: 12px; white-space: pre; }
+  .mm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mm-chip { border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 4px 10px; font: 600 12px var(--sans); color: var(--ink); cursor: pointer; }
+  .mm-chip:hover { border-color: var(--acc-solid); color: var(--acc-solid); }
+  .mm-chip.bad { border-color: #ef5a78; color: #ef5a78; background: #fff3f5; cursor: default; }
+  .mm-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mm-nav .btn { padding: 7px 12px; font-size: 13px; }
+  .mm-nav select { flex: 1; min-width: 140px; padding: 7px 9px; font: 13px var(--sans); border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; }
+  .mm-out { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mm-subj { font-weight: 700; color: var(--ink); font-size: 15px; word-break: break-word; }
+  .mm-to { font-size: 12px; color: var(--muted); word-break: break-all; }
+  .mm-body { font-size: 14px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; word-break: break-word; max-height: 520px; overflow: auto; border-top: 1px solid var(--line); padding-top: 10px; }
+  .mm-body.html { white-space: normal; }
+  .mm-miss { background: #ffe1e6; color: #c81e45; border-radius: 4px; padding: 0 3px; font-weight: 600; }
+  .mm-warn { font-size: 12px; color: #c81e45; background: #fff3f5; border: 1px solid #ffd0da; border-radius: 10px; padding: 8px 10px; }
+  .mm-warn:empty { display: none; }
+  .mm-help code { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; font-size: 11px; }
+  .mm-help { line-height: 1.6; }
   </style>
 </head>
 
@@ -1318,6 +1344,7 @@
         <button id="tabShort" class="tab">🔗 Shortlink</button>
         <button id="tabPdf" class="tab">📄 HTML→PDF</button>
         <button id="tabSim" class="tab">📘 PageSimulator</button>
+        <button id="tabMerge" class="tab">✉ Mail Merge</button>
       </div>
     </header>
 
@@ -1363,6 +1390,11 @@
             <span class="wel-ico">📘</span>
             <span class="ct">PageSimulator</span>
             <span class="cd">Giả lập fanpage Facebook desktop/mobile để thử avatar & cover + safe zone.</span>
+          </button>
+          <button class="wel-card" data-go="merge">
+            <span class="wel-ico">✉</span>
+            <span class="ct">Mail Merge</span>
+            <span class="cd">Ghép template mail với danh sách (Excel/CSV) → ra từng mail hoàn chỉnh, copy hoặc tải hàng loạt.</span>
           </button>
         </div>
         <p class="wel-foot">Content Tools · build for Workshop by Antony</p>
@@ -1742,6 +1774,77 @@
         <p class="small">Render trang web phía máy chủ bằng Chromium.</p>
       </div>
     </div><!-- /viewPdf -->
+
+    <div class="app" id="viewMerge" style="display:none">
+      <div class="mm-grid">
+        <!-- Cột trái: template + dữ liệu -->
+        <div class="mm-col">
+          <div class="field">
+            <label>1 · Template mail</label>
+            <div class="seg" id="mmMode" style="max-width:320px">
+              <button data-mode="text" class="active">Văn bản thường</button>
+              <button data-mode="html">HTML</button>
+            </div>
+            <div class="se-mini">Tiêu đề (Subject)</div>
+            <input type="text" id="mmSubject" placeholder="VD: Thư mời tham dự {{Su kien}} – {{Ho ten}}">
+            <div class="se-mini">Nội dung</div>
+            <textarea id="mmBody" placeholder="Kính gửi {{Danh xung|Anh/Chị}} {{Ho ten}},&#10;&#10;Ban tổ chức trân trọng mời {{Danh xung|Anh/Chị}} tham dự ..."></textarea>
+            <div class="small mm-help">Chèn biến bằng <code>{{Tên cột}}</code> (không phân biệt hoa/thường, dấu cách thừa).
+              Giá trị mặc định khi ô trống: <code>{{Danh xung|Anh/Chị}}</code>. Bấm tên cột bên dưới để chèn vào vị trí con trỏ.</div>
+          </div>
+
+          <div class="field">
+            <label>2 · Dữ liệu người nhận</label>
+            <div class="small">Copy bảng từ Excel / Google Sheets rồi dán vào đây (dòng đầu là tên cột), hoặc tải file CSV / XLSX.</div>
+            <textarea id="mmData" placeholder="Ho ten&#9;Email&#9;Danh xung&#9;Su kien&#10;Nguyễn Văn A&#9;a@example.com&#9;Anh&#9;Workshop AI&#10;Trần Thị B&#9;b@example.com&#9;Chị&#9;Workshop AI"></textarea>
+            <div class="qr-actions" style="justify-content:flex-start">
+              <button class="btn secondary" id="mmUpload" style="padding:8px 14px;font-size:13px">⬆ Tải file CSV / XLSX</button>
+              <input type="file" id="mmFile" accept=".csv,.tsv,.txt,.xlsx,.xls" style="display:none">
+              <span class="small" id="mmDataInfo"></span>
+            </div>
+            <div class="se-mini">Cột dữ liệu (bấm để chèn)</div>
+            <div class="mm-chips" id="mmCols"><span class="small">Chưa có dữ liệu.</span></div>
+            <div class="mm-warn" id="mmWarn"></div>
+          </div>
+        </div>
+
+        <!-- Cột phải: xem trước + xuất -->
+        <div class="mm-col">
+          <div class="field">
+            <label>3 · Mail hoàn chỉnh</label>
+            <div class="mm-nav">
+              <button class="btn secondary" id="mmPrev">‹</button>
+              <select id="mmPick"></select>
+              <button class="btn secondary" id="mmNext">›</button>
+            </div>
+            <div class="mm-out">
+              <div class="mm-to" id="mmOutTo"></div>
+              <div class="mm-subj" id="mmOutSubj"></div>
+              <div class="mm-body" id="mmOutBody"></div>
+            </div>
+            <div class="qr-actions" style="justify-content:flex-start">
+              <button class="btn secondary" id="mmCopySubj" style="padding:8px 12px;font-size:13px">📋 Copy tiêu đề</button>
+              <button class="btn secondary" id="mmCopyBody" style="padding:8px 12px;font-size:13px">📋 Copy nội dung</button>
+              <button class="btn secondary" id="mmMailto" style="padding:8px 12px;font-size:13px">✉ Mở trong app mail</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>4 · Xuất hàng loạt</label>
+            <div class="qr-actions" style="justify-content:flex-start">
+              <button class="btn" id="mmExportEml" style="padding:10px 16px;font-size:13px">🗜 ZIP file .eml (Outlook)</button>
+              <button class="btn secondary" id="mmExportCsv" style="padding:10px 16px;font-size:13px">⬇ CSV (To, Subject, Body)</button>
+              <button class="btn secondary" id="mmExportTxt" style="padding:10px 16px;font-size:13px">🗜 ZIP .txt / .html</button>
+            </div>
+            <div class="small mm-help">
+              <b>.eml</b>: mở bằng Outlook desktop → hiện sẵn mail nháp đúng người nhận, chỉ việc bấm Gửi.<br>
+              <b>CSV</b>: mỗi dòng 1 mail đã ghép — dùng cho Gmail mail merge, YAMM, Power Automate… hoặc lưu trữ.
+            </div>
+            <span class="small qr-status" id="mmStatus"></span>
+          </div>
+        </div>
+      </div>
+    </div><!-- /viewMerge -->
 
 <div class="app" id="viewSim" style="display:none">
   <div class="sim-wrap">
@@ -2275,18 +2378,20 @@
       const viewShort = document.getElementById('viewShort');
       const viewPdf = document.getElementById('viewPdf');
       const viewSim = document.getElementById('viewSim');
+      const tabMerge = document.getElementById('tabMerge');
+      const viewMerge = document.getElementById('viewMerge');
       function setTab(which) {
         const map = {
           welcome: [tabWelcome, viewWelcome], avatar: [tabAvatar, viewAvatar],
           placeholder: [tabPlaceholder, viewPlaceholder], script: [tabScript, viewScript],
           qr: [tabQr, viewQr], short: [tabShort, viewShort], pdf: [tabPdf, viewPdf],
-          sim: [tabSim, viewSim]
+          sim: [tabSim, viewSim], merge: [tabMerge, viewMerge]
         };
         Object.keys(map).forEach(k => {
           map[k][0].classList.toggle('active', k === which);
           map[k][1].style.display = k === which ? '' : 'none';
         });
-        document.querySelector('.shell').classList.toggle('wide', which === 'script');
+        document.querySelector('.shell').classList.toggle('wide', which === 'script' || which === 'merge');
         if (which === 'placeholder') setFit();
         if (which === 'script' && typeof seInit === 'function') seInit();
       }
@@ -2298,6 +2403,7 @@
       tabShort.addEventListener('click', () => setTab('short'));
       tabPdf.addEventListener('click', () => setTab('pdf'));
       tabSim.addEventListener('click', () => setTab('sim'));
+      tabMerge.addEventListener('click', () => setTab('merge'));
       // Thẻ công cụ trên trang Welcome → mở tab tương ứng
       document.querySelectorAll('.wel-card').forEach(c => c.addEventListener('click', () => setTab(c.dataset.go)));
       // Mặc định mở trang Welcome
@@ -3156,6 +3262,292 @@ document.getElementById('simSafe').addEventListener('click', function () {
   this.classList.toggle('active', on);
   this.textContent = on ? '▣ Safe zone: Hiện' : '▢ Safe zone: Ẩn';
 });
+</script>
+<script>
+// ============ MAIL MERGE ============
+(function () {
+  const $ = id => document.getElementById(id);
+  const elSubj = $('mmSubject'), elBody = $('mmBody'), elData = $('mmData');
+  const mm = { mode: 'text', headers: [], rows: [], idx: 0, emailCol: -1, lastField: elBody };
+  const LS = 'mm_state_v1';
+
+  function mmStatus(msg, color) { const el = $('mmStatus'); el.textContent = msg; el.style.color = color || 'var(--muted)'; }
+  const norm = s => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // ---- Parse CSV / TSV (hỗ trợ ô có dấu ngoặc kép, xuống dòng trong ô) ----
+  function parseDelimited(text) {
+    text = text.replace(/^﻿/, '');
+    const first = text.split(/\r?\n/, 1)[0] || '';
+    const cnt = ch => first.split(ch).length - 1;
+    const d = cnt('\t') ? '\t' : (cnt(';') > cnt(',') ? ';' : ',');
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === d) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(v => String(v).trim() !== ''));
+  }
+  function toTsv(rows) {
+    return rows.map(r => r.map(v => {
+      v = v == null ? '' : String(v);
+      return /[\t\n\r"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }).join('\t')).join('\n');
+  }
+
+  function loadData() {
+    const rows = parseDelimited(elData.value);
+    mm.headers = rows.length ? rows[0].map(h => String(h).trim()) : [];
+    mm.rows = rows.slice(1).map(r => { const o = {}; mm.headers.forEach((h, i) => { o[norm(h)] = r[i] == null ? '' : String(r[i]); }); return o; });
+    mm.emailCol = mm.headers.findIndex(h => /^(e-?mail|mail|to|gmail)$/.test(norm(h)) || /e-?mail/.test(norm(h)));
+    if (mm.idx >= mm.rows.length) mm.idx = 0;
+    $('mmDataInfo').textContent = mm.rows.length ? `${mm.rows.length} người nhận · ${mm.headers.length} cột` : '';
+  }
+
+  // ---- Ghép template → danh sách đoạn {t: lit|val|miss, s} ----
+  const TAG = /\{\{\s*([^{}|]+?)\s*(?:\|([^{}]*))?\}\}/g;
+  function parts(tpl, row) {
+    const out = []; let last = 0, m; TAG.lastIndex = 0;
+    while ((m = TAG.exec(tpl))) {
+      if (m.index > last) out.push({ t: 'lit', s: tpl.slice(last, m.index) });
+      const key = norm(m[1]), def = m[2];
+      const has = row && Object.prototype.hasOwnProperty.call(row, key);
+      const v = has ? row[key] : '';
+      if (String(v).trim() !== '') out.push({ t: 'val', s: v });
+      else if (def !== undefined) out.push({ t: 'val', s: def });
+      else out.push({ t: 'miss', s: m[0], key, nocol: !has });
+      last = TAG.lastIndex;
+    }
+    if (last < tpl.length) out.push({ t: 'lit', s: tpl.slice(last) });
+    return out;
+  }
+  // final=true: ô trống không có mặc định → chuỗi rỗng (mail gửi đi không lộ {{...}})
+  function renderText(tpl, row) { return parts(tpl, row).map(p => p.t === 'miss' ? '' : p.s).join(''); }
+  function renderHtml(tpl, row, mark) {
+    return parts(tpl, row).map(p => p.t === 'lit' ? p.s
+      : p.t === 'val' ? esc(p.s).replace(/\r?\n/g, '<br>')
+      : (mark ? `<span style="background:#ffe1e6;color:#c81e45;border-radius:4px;padding:0 3px;font-weight:600">${esc(p.s)}</span>` : '')).join('');
+  }
+  function renderPreviewText(tpl, row) {
+    return parts(tpl, row).map(p => p.t === 'miss' ? `<span class="mm-miss">${esc(p.s)}</span>` : esc(p.s)).join('');
+  }
+  function mergeRow(row) {
+    return {
+      to: mm.emailCol >= 0 ? (row[norm(mm.headers[mm.emailCol])] || '').trim() : '',
+      subject: renderText(elSubj.value, row).replace(/\s*\r?\n\s*/g, ' ').trim(),
+      body: mm.mode === 'html' ? renderHtml(elBody.value, row, false) : renderText(elBody.value, row)
+    };
+  }
+  function htmlToText(html) {
+    const d = document.createElement('div'); d.innerHTML = html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h\d|li|tr)>/gi, '$&\n');
+    d.querySelectorAll('style,script,title').forEach(n => n.remove());
+    return (d.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // ---- UI ----
+  function rowLabel(row, i) {
+    const nameCol = mm.headers.find((h, k) => k !== mm.emailCol && String(row[norm(h)] || '').trim());
+    const name = nameCol ? row[norm(nameCol)] : '';
+    const email = mm.emailCol >= 0 ? row[norm(mm.headers[mm.emailCol])] : '';
+    return `${i + 1}. ${[name, email].filter(Boolean).join(' · ') || '(trống)'}`;
+  }
+  function refreshCols() {
+    const box = $('mmCols'); box.innerHTML = '';
+    if (!mm.headers.length) { box.innerHTML = '<span class="small">Chưa có dữ liệu.</span>'; }
+    mm.headers.forEach(h => {
+      if (!h) return;
+      const b = document.createElement('button'); b.className = 'mm-chip'; b.textContent = h; b.title = 'Chèn {{' + h + '}}';
+      b.onclick = () => insertTag(h); box.appendChild(b);
+    });
+    // Biến trong template không có cột tương ứng
+    const cols = new Set(mm.headers.map(norm));
+    const used = new Map();
+    [elSubj.value, elBody.value].forEach(t => { let m; TAG.lastIndex = 0; while ((m = TAG.exec(t))) used.set(norm(m[1]), m[1].trim()); });
+    const missingCols = [...used].filter(([k]) => !cols.has(k)).map(([, v]) => v);
+    if (mm.headers.length) missingCols.forEach(v => {
+      const s = document.createElement('span'); s.className = 'mm-chip bad'; s.textContent = '{{' + v + '}} ✕ không có cột'; box.appendChild(s);
+    });
+    // Cảnh báo
+    const warns = [];
+    if (mm.headers.length && missingCols.length) warns.push(`Template dùng biến không có trong dữ liệu: ${missingCols.map(v => '{{' + v + '}}').join(', ')}.`);
+    if (mm.rows.length) {
+      let emptyRows = 0, noMail = 0;
+      mm.rows.forEach(r => {
+        if ([...parts(elSubj.value, r), ...parts(elBody.value, r)].some(p => p.t === 'miss' && !p.nocol)) emptyRows++;
+        if (mm.emailCol >= 0 && !String(r[norm(mm.headers[mm.emailCol])] || '').trim()) noMail++;
+      });
+      if (emptyRows) warns.push(`${emptyRows} người nhận có ô trống ở biến đang dùng (sẽ để trống — thêm giá trị mặc định kiểu {{Cột|mặc định}} nếu cần).`);
+      if (mm.emailCol < 0) warns.push('Không tìm thấy cột Email — file .eml/CSV sẽ không có người nhận.');
+      else if (noMail) warns.push(`${noMail} người nhận thiếu email.`);
+    }
+    $('mmWarn').textContent = warns.join(' ');
+  }
+  function refreshPick() {
+    const sel = $('mmPick'); sel.innerHTML = '';
+    if (!mm.rows.length) { const o = document.createElement('option'); o.textContent = 'Xem template (chưa có dữ liệu)'; sel.appendChild(o); return; }
+    mm.rows.forEach((r, i) => { const o = document.createElement('option'); o.value = i; o.textContent = rowLabel(r, i); sel.appendChild(o); });
+    sel.value = mm.idx;
+  }
+  function refreshPreview() {
+    const row = mm.rows[mm.idx] || null;
+    const m = row ? mergeRow(row) : { to: '' };
+    $('mmOutTo').textContent = row ? ('Tới: ' + (m.to || '(không có email)')) : '';
+    $('mmOutSubj').innerHTML = renderPreviewText(elSubj.value, row) || '<span class="small">(chưa có tiêu đề)</span>';
+    const body = $('mmOutBody');
+    body.classList.toggle('html', mm.mode === 'html');
+    if (mm.mode === 'html') {
+      body.innerHTML = '';
+      const f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-same-origin');
+      f.style.cssText = 'width:100%;border:0;min-height:200px;background:#fff';
+      f.srcdoc = renderHtml(elBody.value, row, true);
+      f.onload = () => { try { f.style.height = (f.contentDocument.documentElement.scrollHeight + 8) + 'px'; } catch (_) { } };
+      body.appendChild(f);
+    } else {
+      body.innerHTML = renderPreviewText(elBody.value, row) || '<span class="small">(chưa có nội dung)</span>';
+    }
+  }
+  function refreshAll() { refreshCols(); refreshPick(); refreshPreview(); save(); }
+
+  function insertTag(h) {
+    const el = mm.lastField || elBody, tag = '{{' + h + '}}';
+    const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
+    el.value = el.value.slice(0, s) + tag + el.value.slice(e);
+    el.focus(); el.selectionStart = el.selectionEnd = s + tag.length;
+    refreshAll();
+  }
+
+  function save() {
+    try { localStorage.setItem(LS, JSON.stringify({ mode: mm.mode, subject: elSubj.value, body: elBody.value, data: elData.value })); } catch (_) { }
+  }
+  function restore() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (!s) return;
+      elSubj.value = s.subject || ''; elBody.value = s.body || ''; elData.value = s.data || ''; setMode(s.mode || 'text', true);
+    } catch (_) { }
+  }
+  function setMode(mode, silent) {
+    mm.mode = mode;
+    document.querySelectorAll('#mmMode button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    if (!silent) refreshAll();
+  }
+
+  // ---- Events ----
+  document.querySelectorAll('#mmMode button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  [elSubj, elBody].forEach(el => {
+    el.addEventListener('focus', () => mm.lastField = el);
+    el.addEventListener('input', () => { refreshCols(); refreshPick(); refreshPreview(); save(); });
+  });
+  elData.addEventListener('input', () => { loadData(); refreshAll(); });
+  $('mmPick').addEventListener('change', e => { mm.idx = +e.target.value || 0; refreshPreview(); });
+  $('mmPrev').addEventListener('click', () => { if (!mm.rows.length) return; mm.idx = (mm.idx - 1 + mm.rows.length) % mm.rows.length; $('mmPick').value = mm.idx; refreshPreview(); });
+  $('mmNext').addEventListener('click', () => { if (!mm.rows.length) return; mm.idx = (mm.idx + 1) % mm.rows.length; $('mmPick').value = mm.idx; refreshPreview(); });
+
+  $('mmUpload').addEventListener('click', () => $('mmFile').click());
+  function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Không tải được thư viện đọc Excel')); document.head.appendChild(s); }); }
+  $('mmFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      if (/\.xlsx?$/i.test(f.name)) {
+        mmStatus('Đang đọc file Excel...', 'var(--acc-solid)');
+        if (typeof XLSX === 'undefined') await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+        const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+        elData.value = toTsv(rows.filter(r => r.some(v => String(v).trim() !== '')));
+      } else {
+        elData.value = toTsv(parseDelimited(await f.text()));
+      }
+      loadData(); refreshAll();
+      mmStatus(`✓ Đã nạp ${f.name}`, '#16a34a');
+    } catch (err) { mmStatus('Lỗi: ' + err.message, '#ef5a78'); }
+  });
+
+  function copyBtnFeedback(btn, label) { const t = btn.textContent; btn.textContent = label; setTimeout(() => btn.textContent = t, 1400); }
+  function current() { const r = mm.rows[mm.idx]; if (!r) { mmStatus('Chưa có dữ liệu người nhận.', '#ef5a78'); return null; } return mergeRow(r); }
+  $('mmCopySubj').addEventListener('click', function () { const m = current(); if (!m) return; navigator.clipboard.writeText(m.subject).then(() => copyBtnFeedback(this, '✓ Đã copy')); });
+  $('mmCopyBody').addEventListener('click', async function () {
+    const m = current(); if (!m) return;
+    try {
+      if (mm.mode === 'html' && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([m.body], { type: 'text/html' }),
+          'text/plain': new Blob([htmlToText(m.body)], { type: 'text/plain' })
+        })]);
+      } else await navigator.clipboard.writeText(m.body);
+      copyBtnFeedback(this, '✓ Đã copy');
+    } catch (err) { mmStatus('Không copy được: ' + err.message, '#ef5a78'); }
+  });
+  $('mmMailto').addEventListener('click', () => {
+    const m = current(); if (!m) return;
+    const body = mm.mode === 'html' ? htmlToText(m.body) : m.body;
+    location.href = 'mailto:' + encodeURIComponent(m.to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
+  });
+
+  // ---- Xuất ----
+  function b64utf8(s) { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); }
+  const encHeader = s => /^[\x20-\x7e]*$/.test(s) ? s : '=?UTF-8?B?' + b64utf8(s) + '?=';
+  function buildEml(m) {
+    const isHtml = mm.mode === 'html';
+    let body = m.body;
+    if (isHtml && !/<html[\s>]/i.test(body)) body = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' + body + '</body></html>';
+    if (!isHtml) body = body.replace(/\r?\n/g, '\r\n');
+    return [
+      m.to ? 'To: ' + m.to : 'To: ',
+      'Subject: ' + encHeader(m.subject),
+      'MIME-Version: 1.0',
+      'X-Unsent: 1',
+      'Content-Type: ' + (isHtml ? 'text/html' : 'text/plain') + '; charset=UTF-8',
+      'Content-Transfer-Encoding: base64',
+      '',
+      b64utf8(body).replace(/.{76}/g, '$&\r\n')
+    ].join('\r\n');
+  }
+  function fileBase(row, i) {
+    const lbl = rowLabel(row, i).replace(/^\d+\.\s*/, '').split(' · ')[0];
+    return String(i + 1).padStart(3, '0') + '_' + (lbl.replace(/[\\/:*?"<>|\r\n\t]+/g, '_').slice(0, 50) || 'mail');
+  }
+  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  const stamp = () => { const d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+  function needRows() { if (!mm.rows.length) { mmStatus('Chưa có dữ liệu người nhận.', '#ef5a78'); return false; } if (!elBody.value.trim()) { mmStatus('Chưa có nội dung template.', '#ef5a78'); return false; }
+    const bad = $('mmWarn').textContent.match(/biến không có trong dữ liệu: ([^.]*)\./);
+    if (bad && !confirm('Template còn biến không có cột dữ liệu: ' + bad[1] + '\nCác biến này sẽ bị để trống. Vẫn xuất?')) return false;
+    return true; }
+
+  async function zipExport(kind) {
+    if (!needRows()) return;
+    if (typeof JSZip === 'undefined') { mmStatus('Thiếu thư viện nén ZIP.', '#ef5a78'); return; }
+    const zip = new JSZip();
+    mm.rows.forEach((r, i) => {
+      const m = mergeRow(r), base = fileBase(r, i);
+      if (kind === 'eml') zip.file(base + '.eml', buildEml(m));
+      else if (mm.mode === 'html') zip.file(base + '.html', `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(m.subject)}</title></head><body>${m.body}</body></html>`);
+      else zip.file(base + '.txt', `To: ${m.to}\r\nSubject: ${m.subject}\r\n\r\n${m.body.replace(/\r?\n/g, '\r\n')}`);
+    });
+    download(await zip.generateAsync({ type: 'blob' }), `MailMerge_${kind}_${stamp()}.zip`);
+    mmStatus(`✓ Đã xuất ${mm.rows.length} mail`, '#16a34a');
+  }
+  $('mmExportEml').addEventListener('click', () => zipExport('eml'));
+  $('mmExportTxt').addEventListener('click', () => zipExport('txt'));
+  $('mmExportCsv').addEventListener('click', () => {
+    if (!needRows()) return;
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const lines = [['To', 'Subject', 'Body'].map(q).join(',')];
+    mm.rows.forEach(r => { const m = mergeRow(r); lines.push([m.to, m.subject, m.body].map(q).join(',')); });
+    download(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `MailMerge_${stamp()}.csv`);
+    mmStatus(`✓ Đã xuất CSV ${mm.rows.length} mail`, '#16a34a');
+  });
+
+  restore(); loadData(); refreshAll();
+})();
 </script>
 </body>
 
